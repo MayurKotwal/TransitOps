@@ -16,6 +16,19 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem("transitops.accessToken");
+      localStorage.removeItem("transitops.refreshToken");
+      localStorage.removeItem("transitops.user");
+      window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  }
+);
+
 export async function unwrap<T>(promise: Promise<{ data: ApiResponse<T> }>): Promise<T> {
   const response = await promise;
   return response.data.data;

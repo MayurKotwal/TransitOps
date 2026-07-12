@@ -7,6 +7,8 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+  hasRole: (role: string) => boolean;
+  primaryRole: string | null;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -20,6 +22,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user,
     isAuthenticated: Boolean(user),
+    primaryRole: user?.roles?.[0] ?? null,
+    hasRole: (role: string) => user?.roles?.includes(role) ?? false,
     login: async (email, password) => {
       const response = await loginRequest(email, password);
       localStorage.setItem("transitops.accessToken", response.accessToken);

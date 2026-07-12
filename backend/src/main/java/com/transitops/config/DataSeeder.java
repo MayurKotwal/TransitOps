@@ -66,6 +66,7 @@ public class DataSeeder implements CommandLineRunner {
         }
         List<Role> roles = seedRoles();
         seedUsers(roles);
+        seedRbacUsers(roles);
         List<Vehicle> vehicles = seedVehicles();
         List<Driver> drivers = seedDrivers();
         seedTrips(vehicles, drivers);
@@ -110,6 +111,29 @@ public class DataSeeder implements CommandLineRunner {
             user.setEmail(role.getName().toLowerCase().replace(" ", ".") + "@transitops.in");
             user.setPhone("+91-90000-00000");
             user.setPasswordHash(passwordEncoder.encode("Password@123"));
+            UserRole userRole = new UserRole();
+            userRole.setRole(role);
+            userRole.setUser(user);
+            user.getUserRoles().add(userRole);
+            userRepository.save(user);
+        }
+    }
+
+    private void seedRbacUsers(List<Role> roles) {
+        java.util.Map<String, String[]> rbacUsers = new java.util.LinkedHashMap<>();
+        rbacUsers.put("Admin", new String[]{"Admin User", "admin@transitops.in", "Admin@123"});
+        rbacUsers.put("Fleet Manager", new String[]{"Fleet Manager", "fleet@transitops.in", "Fleet@123"});
+        rbacUsers.put("Driver", new String[]{"Driver User", "driver@transitops.in", "Driver@123"});
+        rbacUsers.put("Safety Officer", new String[]{"Safety Officer", "safety@transitops.in", "Safety@123"});
+        rbacUsers.put("Financial Analyst", new String[]{"Financial Analyst", "finance@transitops.in", "Finance@123"});
+        for (Role role : roles) {
+            String[] info = rbacUsers.get(role.getName());
+            if (info == null || userRepository.existsByEmailIgnoreCase(info[1])) continue;
+            User user = new User();
+            user.setFullName(info[0]);
+            user.setEmail(info[1]);
+            user.setPhone("+91-90000-00001");
+            user.setPasswordHash(passwordEncoder.encode(info[2]));
             UserRole userRole = new UserRole();
             userRole.setRole(role);
             userRole.setUser(user);

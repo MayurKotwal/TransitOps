@@ -2,12 +2,14 @@ import { Bell, LogOut, Search } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { navigation } from "@/constants/navigation";
+import { getNavForRole } from "@/constants/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/utils/cn";
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const navItems = getNavForRole(user?.roles ?? []);
+
   return (
     <div className="min-h-screen bg-app-background text-app-text">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-48 border-r border-app-border bg-white md:block">
@@ -18,7 +20,7 @@ export function AppLayout() {
           </div>
         </div>
         <nav className="space-y-1 p-3">
-          {navigation.slice(0, 8).map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.label}
               to={item.path}
@@ -43,9 +45,9 @@ export function AppLayout() {
           </div>
           <div className="ml-3 flex items-center gap-3">
             <span className="hidden text-xs text-app-muted sm:inline">{user?.name ?? "TransitOps User"}</span>
-            <Button variant="secondary" size="sm">
-              Inspector
-            </Button>
+            <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary sm:inline">
+              {user?.roles?.[0] ?? ""}
+            </span>
             <Button variant="secondary" size="icon" aria-label="Notifications">
               <Bell className="h-4 w-4" />
             </Button>

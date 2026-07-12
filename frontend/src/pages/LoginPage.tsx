@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,6 +80,10 @@ export function LoginPage() {
           <div className="rounded-erp border border-app-border bg-app-background p-3 text-xs text-app-muted">
             Admin can access all modules. Fleet, Safety, Driver and Finance roles use configurable permissions from Settings.
           </div>
+          <p className="text-center text-sm text-app-muted">
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" className="font-medium text-primary">Create one</Link>
+          </p>
         </form>
       </section>
     </div>
