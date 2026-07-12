@@ -7,6 +7,7 @@ import com.transitops.enumtype.DriverStatus;
 import com.transitops.exception.BusinessException;
 import com.transitops.mapper.DriverMapper;
 import com.transitops.repository.DriverRepository;
+import com.transitops.repository.TripRepository;
 import com.transitops.service.DriverService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DriverServiceImpl implements DriverService {
     private final DriverRepository driverRepository;
+    private final TripRepository tripRepository;
     private final DriverMapper driverMapper;
 
     @Override
@@ -38,6 +40,9 @@ public class DriverServiceImpl implements DriverService {
     @Override
     @Transactional
     public DriverResponse create(DriverRequest request) {
+        if (request.driverStatus() == DriverStatus.ON_TRIP) {
+            throw new BusinessException("Driver status is set to On Trip only when a trip is dispatched");
+        }
         if (driverRepository.existsByEmailIgnoreCaseAndSoftDeleteFalse(request.email())) {
             throw new BusinessException("Driver email must be unique");
         }
@@ -60,13 +65,27 @@ public class DriverServiceImpl implements DriverService {
             throw new BusinessException("Driver license number must be unique");
         }
         DriverStatus lockedStatus = driver.getDriverStatus();
+        if (request.driverStatus() == DriverStatus.ON_TRIP && lockedStatus != DriverStatus.ON_TRIP) {
+            throw new BusinessException("Driver status is set to On Trip only when a trip is dispatched");
+        }
         driverMapper.updateEntity(request, driver);
-        if (lockedStatus == DriverStatus.ON_TRIP) {
+        if (lockedStatus == DriverStatus.ON_TRIP
+                || tripRepository.existsByDriverAndTripStatusAndSoftDeleteFalse(driver, com.transitops.enumtype.TripStatus.DISPATCHED)) {
             driver.setDriverStatus(lockedStatus);
         } else if (request.driverStatus() == null) {
             driver.setDriverStatus(lockedStatus);
         }
         return driverMapper.toResponse(driver);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        Driver driver = driver(id);
+        if (tripRepository.existsByDriverAndTripStatusAndSoftDeleteFalse(driver, com.transitops.enumtype.TripStatus.DISPATCHED)) {
+            throw new BusinessException("Driver assigned to an active trip cannot be deleted");
+        }
+        driver.setSoftDelete(true);
     }
 
     private Driver driver(Long id) {
