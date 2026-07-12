@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { DataTable } from "@/components/common/DataTable";
+import { FormField } from "@/components/common/FormField";
 import { Modal } from "@/components/common/Modal";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SkeletonBlock } from "@/components/common/SkeletonBlock";
@@ -129,13 +130,13 @@ export function DriversPage() {
       </section>
       <Modal open={editorOpen} title={isCreate ? "Add Driver" : "Edit Driver"} onClose={closeEditor}>
         <form className="grid gap-3 md:grid-cols-2" onSubmit={form.handleSubmit((values) => saveDriver.mutate(values))}>
-          <Input placeholder="Name" {...form.register("name")} /><Input type="email" placeholder="Email" {...form.register("email")} />
-          <Input placeholder="Phone" {...form.register("phone")} /><Input placeholder="License Number" {...form.register("licenseNumber")} />
-          <Input placeholder="License Category" {...form.register("licenseCategory")} /><label className="space-y-1 text-sm text-app-muted">License Expiry<Input type="date" {...form.register("licenseExpiry")} /></label>
-          <Input placeholder="Emergency Contact" {...form.register("emergencyContact")} /><Input type="number" placeholder="Safety Score" {...form.register("safetyScore")} />
-          <Input type="number" placeholder="Experience" {...form.register("experience")} /><label className="space-y-1 text-sm text-app-muted">Joining Date<Input type="date" {...form.register("joiningDate")} /></label>
-          <Select {...form.register("driverStatus")} disabled={!isCreate && editingDriver?.driverStatus === "ON_TRIP"}><option value="AVAILABLE">Available</option><option value="ON_TRIP" disabled>On Trip</option><option value="OFF_DUTY">Off Duty</option><option value="SUSPENDED">Suspended</option></Select>
-          <Input placeholder="Profile Photo URL" {...form.register("profilePhotoUrl")} /><Input className="md:col-span-2" placeholder="Address" {...form.register("address")} />
+          <FormField label="Driver name" hint="Full legal name"><Input placeholder="e.g. Rahul Kumar" {...form.register("name")} /></FormField><FormField label="Email" hint="Work email address"><Input type="email" placeholder="name@company.com" {...form.register("email")} /></FormField>
+          <FormField label="Phone" hint="Primary contact number"><Input placeholder="e.g. +91 98765 43210" {...form.register("phone")} /></FormField><FormField label="License number" hint="Unique government ID"><Input placeholder="e.g. DL-1420110012345" {...form.register("licenseNumber")} /></FormField>
+          <FormField label="License category"><Input placeholder="e.g. LMV or HMV" {...form.register("licenseCategory")} /></FormField><FormField label="License expiry"><Input type="date" {...form.register("licenseExpiry")} /></FormField>
+          <FormField label="Emergency contact"><Input placeholder="Name or phone number" {...form.register("emergencyContact")} /></FormField><FormField label="Safety score" hint="0 to 100"><Input type="number" placeholder="e.g. 85" {...form.register("safetyScore")} /></FormField>
+          <FormField label="Experience" hint="Years"><Input type="number" placeholder="e.g. 5" {...form.register("experience")} /></FormField><FormField label="Joining date"><Input type="date" {...form.register("joiningDate")} /></FormField>
+          <FormField label="Operational status"><Select {...form.register("driverStatus")} disabled={!isCreate && editingDriver?.driverStatus === "ON_TRIP"}><option value="AVAILABLE">Available</option><option value="ON_TRIP" disabled>On Trip</option><option value="OFF_DUTY">Off Duty</option><option value="SUSPENDED">Suspended</option></Select></FormField>
+          <FormField label="Profile photo URL" hint="Optional"><Input placeholder="https://..." {...form.register("profilePhotoUrl")} /></FormField><FormField className="md:col-span-2" label="Address" hint="Current residential address"><Input placeholder="Street, city, state and postal code" {...form.register("address")} /></FormField>
           {Object.keys(form.formState.errors).length > 0 && <p className="md:col-span-2 text-sm text-app-danger">Please correct the invalid driver details before saving.</p>}
           <div className="flex justify-end gap-2 md:col-span-2"><Button type="button" variant="secondary" onClick={closeEditor}>Cancel</Button><Button type="submit" disabled={saveDriver.isPending}>{isCreate ? "Save Driver" : "Update Driver"}</Button></div>
         </form>
