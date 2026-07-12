@@ -1,11 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
+import { roles } from "@/services/authService";
 
 const schema = z.object({
   email: z.string().email(),
@@ -17,9 +20,10 @@ type FormValues = z.infer<typeof schema>;
 export function LoginPage() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const roleQuery = useQuery({ queryKey: ["public-roles"], queryFn: roles });
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "admin@transitops.in", password: "Password@123" },
+    defaultValues: { email: "", password: "" },
   });
 
   if (isAuthenticated) {
@@ -27,8 +31,12 @@ export function LoginPage() {
   }
 
   const onSubmit = async (values: FormValues) => {
-    await login(values.email, values.password);
-    navigate("/dashboard");
+    try {
+      await login(values.email, values.password);
+      navigate("/dashboard");
+    } catch {
+      toast.error("Login failed. Please check your backend and credentials.");
+    }
   };
 
   return (
@@ -43,7 +51,7 @@ export function LoginPage() {
         </div>
         <div className="max-w-sm space-y-3 text-sm text-slate-200">
           <p className="text-base font-semibold">One login. Your role.</p>
-          {["Fleet Manager", "Dispatcher", "Safety Officer", "Financial Analyst"].map((role) => (
+          {(roleQuery.data ?? []).map((role) => (
             <p key={role} className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-app-warning" />
               {role}

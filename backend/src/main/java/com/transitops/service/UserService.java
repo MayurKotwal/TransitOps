@@ -8,4 +8,5 @@ import java.util.List;
 public interface UserService {
     void register(RegisterRequest request);
     List<UserResponse> findAll();
+    List<String> roleNames();
 }

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -6,9 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { register } from "@/services/authService";
-
-const ROLES = ["Admin", "Fleet Manager", "Driver", "Safety Officer", "Financial Analyst"];
+import { register, roles } from "@/services/authService";
 
 const schema = z
   .object({
@@ -29,6 +28,7 @@ type FormValues = z.infer<typeof schema>;
 
 export function SignupPage() {
   const navigate = useNavigate();
+  const roleQuery = useQuery({ queryKey: ["public-roles"], queryFn: roles });
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { firstName: "", lastName: "", email: "", phone: "", password: "", confirmPassword: "", roleName: "" },
@@ -59,7 +59,7 @@ export function SignupPage() {
         </div>
         <div className="max-w-sm space-y-3 text-sm text-slate-200">
           <p className="text-base font-semibold">Join your team.</p>
-          {ROLES.map((role) => (
+          {(roleQuery.data ?? []).map((role) => (
             <p key={role} className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-app-warning" />
               {role}
@@ -102,7 +102,7 @@ export function SignupPage() {
               className="flex h-9 w-full rounded-erp border border-app-border bg-white px-3 py-1 text-sm text-app-text shadow-sm focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="">Select a role</option>
-              {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+              {(roleQuery.data ?? []).map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
             {err.roleName && <span className="text-xs text-app-danger">{err.roleName.message}</span>}
           </label>

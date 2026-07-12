@@ -62,4 +62,14 @@ public class UserServiceImpl implements UserService {
                 ))
                 .toList();
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> roleNames() {
+        return roleRepository.findAll().stream()
+                .filter(role -> !role.isSoftDelete())
+                .map(Role::getName)
+                .sorted()
+                .toList();
+    }
 }

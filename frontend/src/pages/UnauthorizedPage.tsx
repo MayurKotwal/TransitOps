@@ -1,6 +1,5 @@
 import { ShieldOff } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 
 export function UnauthorizedPage() {
   return (
@@ -10,9 +9,9 @@ export function UnauthorizedPage() {
       </div>
       <h1 className="text-3xl font-bold">403</h1>
       <p className="text-app-muted">You do not have permission to access this page.</p>
-      <Button asChild variant="secondary">
-        <Link to="/dashboard">Back to Dashboard</Link>
-      </Button>
+      <Link className="inline-flex h-10 items-center justify-center rounded-erp border border-app-border bg-white px-4 text-sm font-medium text-app-text transition hover:bg-app-background" to="/dashboard">
+        Back to Dashboard
+      </Link>
     </div>
   );
 }

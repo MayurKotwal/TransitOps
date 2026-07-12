@@ -28,6 +28,11 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok("Registration successful", null));
     }
 
+    @GetMapping("/auth/roles")
+    public ResponseEntity<ApiResponse<List<String>>> roles() {
+        return ResponseEntity.ok(ApiResponse.ok("Roles loaded", userService.roleNames()));
+    }
+
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<List<UserResponse>>> users() {
         return ResponseEntity.ok(ApiResponse.ok("Users loaded", userService.findAll()));
