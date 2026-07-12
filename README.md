@@ -1,6 +1,6 @@
 # 🚛 TransitOps – Smart Transport Operations Platform
 
-> An ERP-inspired Transport Operations Platform built for the **Odoo Hackathon**.
+
 
 TransitOps is a centralized transport management platform designed to digitize the complete lifecycle of logistics operations. The platform replaces traditional spreadsheets and manual logbooks with an integrated workflow-driven system that manages vehicles, drivers, trip dispatching, maintenance, fuel consumption, operational expenses, and business analytics.
 
