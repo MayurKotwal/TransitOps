@@ -16,6 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.YearMonth;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -30,8 +35,10 @@ public class ReportServiceImpl implements ReportService {
     @Transactional(readOnly = true)
     public ReportSummary summary() {
         var vehicles = vehicleRepository.findBySoftDeleteFalseOrderByCreatedAtDesc();
-        double totalDistance = tripRepository.findBySoftDeleteFalseOrderByCreatedAtDesc().stream()
+        var completedTrips = tripRepository.findBySoftDeleteFalseOrderByCreatedAtDesc().stream()
                 .filter(trip -> trip.getTripStatus() == TripStatus.COMPLETED)
+                .toList();
+        double totalDistance = completedTrips.stream()
                 .mapToDouble(trip -> trip.getActualDistance() == null ? 0 : trip.getActualDistance())
                 .sum();
         double fuel = vehicles.stream().mapToDouble(fuelLogRepository::totalFuelByVehicle).sum();
@@ -48,7 +55,14 @@ public class ReportServiceImpl implements ReportService {
         long activeVehicles = vehicles.stream().filter(v -> v.getVehicleStatus() != VehicleStatus.RETIRED).count();
         long onTrip = vehicles.stream().filter(v -> v.getVehicleStatus() == VehicleStatus.ON_TRIP).count();
         double utilization = activeVehicles == 0 ? 0 : Math.round(((double) onTrip * 100 / activeVehicles) * 10.0) / 10.0;
-        return new ReportSummary(fuel == 0 ? 0 : Math.round((totalDistance / fuel) * 10.0) / 10.0, utilization, operational, roi);
+        return new ReportSummary(
+                fuel == 0 ? 0 : Math.round((totalDistance / fuel) * 10.0) / 10.0,
+                utilization,
+                operational,
+                roi,
+                monthlyRevenue(completedTrips),
+                topCostliestVehicles(vehicles)
+        );
     }
 
     @Override
@@ -64,9 +78,9 @@ public class ReportServiceImpl implements ReportService {
                     .multiply(BigDecimal.valueOf(100))
                     .divide(vehicle.getAcquisitionCost(), 2, RoundingMode.HALF_UP)
                     .doubleValue();
-            csv.append(vehicle.getRegistrationNumber()).append(',')
-                    .append(vehicle.getVehicleName()).append(',')
-                    .append(vehicle.getVehicleStatus()).append(',')
+            csv.append(csvValue(vehicle.getRegistrationNumber())).append(',')
+                    .append(csvValue(vehicle.getVehicleName())).append(',')
+                    .append(csvValue(vehicle.getVehicleStatus().name())).append(',')
                     .append(fuel).append(',')
                     .append(maintenance).append(',')
                     .append(expense).append(',')
@@ -74,5 +88,36 @@ public class ReportServiceImpl implements ReportService {
                     .append(roi).append('\n');
         }
         return csv.toString();
+    }
+
+    private List<ReportSummary.RevenuePoint> monthlyRevenue(List<com.transitops.entity.Trip> trips) {
+        Map<YearMonth, BigDecimal> totals = new LinkedHashMap<>();
+        trips.stream()
+                .filter(trip -> trip.getCompletionTime() != null)
+                .forEach(trip -> {
+                    YearMonth month = YearMonth.from(trip.getCompletionTime().atZone(java.time.ZoneOffset.UTC));
+                    totals.merge(month, trip.getEstimatedRevenue(), BigDecimal::add);
+                });
+        return totals.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> new ReportSummary.RevenuePoint(entry.getKey().toString(), entry.getValue()))
+                .toList();
+    }
+
+    private List<ReportSummary.VehicleCost> topCostliestVehicles(List<Vehicle> vehicles) {
+        return vehicles.stream()
+                .map(vehicle -> new ReportSummary.VehicleCost(
+                        vehicle.getVehicleName(),
+                        fuelLogRepository.totalCostByVehicle(vehicle)
+                                .add(maintenanceLogRepository.totalCostByVehicle(vehicle))
+                                .add(expenseRepository.totalCostByVehicle(vehicle))))
+                .filter(vehicle -> vehicle.cost().signum() > 0)
+                .sorted(Comparator.comparing(ReportSummary.VehicleCost::cost).reversed())
+                .limit(3)
+                .toList();
+    }
+
+    private String csvValue(String value) {
+        return '"' + value.replace("\"", "\"\"") + '"';
     }
 }

@@ -119,6 +119,8 @@ export type ReportSummary = {
   fleetUtilization: number;
   operationalCost: number;
   vehicleRoi: number;
+  monthlyRevenue: { label: string; value: number }[];
+  topCostliestVehicles: { vehicleName: string; cost: number }[];
 };
 
 export type RolePermission = {

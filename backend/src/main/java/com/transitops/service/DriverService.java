@@ -13,4 +13,6 @@ public interface DriverService {
     DriverResponse create(DriverRequest request);
 
     DriverResponse update(Long id, DriverRequest request);
+
+    void delete(Long id);
 }

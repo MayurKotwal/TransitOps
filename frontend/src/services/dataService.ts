@@ -56,6 +56,7 @@ export const dataService = {
   drivers: () => unwrap<Driver[]>(api.get("/api/drivers")),
   createDriver: (payload: DriverPayload) => unwrap<Driver>(api.post("/api/drivers", payload)),
   updateDriver: (id: number, payload: DriverPayload) => unwrap<Driver>(api.put(`/api/drivers/${id}`, payload)),
+  deleteDriver: (id: number) => unwrap<void>(api.delete(`/api/drivers/${id}`)),
 
   trips: () => unwrap<Trip[]>(api.get("/api/trips")),
   createTrip: (payload: TripPayload) => unwrap<Trip>(api.post("/api/trips", payload)),
@@ -74,6 +75,7 @@ export const dataService = {
   createExpense: (payload: ExpensePayload) => unwrap<Expense>(api.post("/api/expenses", payload)),
 
   reports: () => unwrap<ReportSummary>(api.get("/api/reports")),
+  downloadVehicleUtilization: () => api.get("/api/reports/vehicle-utilization.csv", { responseType: "blob" }),
   permissions: () => unwrap<RolePermission[]>(api.get("/api/settings/permissions")),
   updatePermission: (payload: Omit<RolePermission, "id" | "roleName">) => unwrap<RolePermission>(api.put("/api/settings/permissions", payload)),
 };
