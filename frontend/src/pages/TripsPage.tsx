@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Send, XCircle } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -41,6 +41,7 @@ type CompleteFormValues = z.infer<typeof completeSchema>;
 export function TripsPage() {
   const queryClient = useQueryClient();
   const [completeTrip, setCompleteTrip] = useState<Trip | null>(null);
+  const [tripStatus, setTripStatus] = useState("ALL");
   const trips = useQuery({ queryKey: ["trips"], queryFn: dataService.trips });
   const vehicles = useQuery({ queryKey: ["vehicles"], queryFn: dataService.vehicles });
   const drivers = useQuery({ queryKey: ["drivers"], queryFn: dataService.drivers });
@@ -54,6 +55,7 @@ export function TripsPage() {
   });
 
   const selectedVehicle = vehicles.data?.find((vehicle) => String(vehicle.id) === form.watch("vehicleId"));
+  const displayedTrips = useMemo(() => (trips.data ?? []).filter((trip) => tripStatus === "ALL" || trip.tripStatus === tripStatus), [trips.data, tripStatus]);
   const cargo = Number(form.watch("cargoWeight") || 0);
   const overloaded = selectedVehicle ? cargo > selectedVehicle.capacity : false;
   const refreshOps = async () => {
@@ -119,7 +121,7 @@ export function TripsPage() {
   return (
     <>
       <PageHeader title="Trip Dispatcher">
-        <Select className="w-40"><option>Trip Status: All</option><option>Draft</option><option>Dispatched</option></Select>
+        <Select className="w-40" value={tripStatus} onChange={(event) => setTripStatus(event.target.value)}><option value="ALL">Trip Status: All</option><option value="DRAFT">Draft</option><option value="DISPATCHED">Dispatched</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></Select>
       </PageHeader>
       <section className="grid gap-4 p-4 xl:grid-cols-[380px_1fr]">
         <Card>
@@ -158,7 +160,7 @@ export function TripsPage() {
           <CardContent>
             {trips.isLoading ? <SkeletonBlock /> : (
               <DataTable<Trip>
-                data={trips.data ?? []}
+                data={displayedTrips}
                 columns={[
                   { key: "trip", header: "Trip", render: (row) => <div><p className="font-medium">{row.tripNumber}</p><p className="text-xs text-app-muted">{row.source} to {row.destination}</p></div> },
                   { key: "vehicle", header: "Vehicle / Driver", render: (row) => <div><p>{row.vehicleName}</p><p className="text-xs text-app-muted">{row.driverName}</p></div> },

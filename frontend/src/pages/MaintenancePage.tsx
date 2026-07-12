@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { DataTable } from "@/components/common/DataTable";
+import { FormField } from "@/components/common/FormField";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SkeletonBlock } from "@/components/common/SkeletonBlock";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -83,27 +84,27 @@ export function MaintenancePage() {
                 vehicleId: Number(values.vehicleId),
               }))}
             >
-              <Select {...form.register("vehicleId")}>
+              <FormField label="Vehicle" hint="Vehicle requiring service"><Select {...form.register("vehicleId")}>
                 <option value="">Select vehicle</option>
                 {vehicles.data?.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.vehicleName} - {vehicle.vehicleStatus.replace("_", " ")}</option>)}
-              </Select>
-              <Select {...form.register("maintenanceType")}>
+              </Select></FormField>
+              <FormField label="Service type"><Select {...form.register("maintenanceType")}>
                 <option value="OIL_CHANGE">Oil Change</option>
                 <option value="ENGINE_REPAIR">Engine Repair</option>
                 <option value="TYRE_REPLACE">Tyre Replace</option>
                 <option value="FITNESS_CHECK">Fitness Check</option>
                 <option value="GENERAL_SERVICE">General Service</option>
-              </Select>
-              <Input placeholder="Description" {...form.register("description")} />
-              <Input placeholder="Workshop" {...form.register("workshop")} />
-              <Input type="number" placeholder="Cost" {...form.register("cost")} />
-              <Input type="date" {...form.register("scheduledDate")} />
-              <Select {...form.register("maintenanceStatus")}>
+              </Select></FormField>
+              <FormField label="Description" hint="Work to be performed"><Input placeholder="e.g. Replace front brake pads" {...form.register("description")} /></FormField>
+              <FormField label="Workshop" hint="Service provider"><Input placeholder="e.g. Metro Fleet Garage" {...form.register("workshop")} /></FormField>
+              <FormField label="Estimated cost" hint="₹"><Input type="number" placeholder="e.g. 4500" {...form.register("cost")} /></FormField>
+              <FormField label="Scheduled date"><Input type="date" {...form.register("scheduledDate")} /></FormField>
+              <FormField label="Maintenance status"><Select {...form.register("maintenanceStatus")}>
                 <option value="OPEN">Open</option>
                 <option value="IN_PROGRESS">In Progress</option>
                 <option value="COMPLETED">Completed</option>
                 <option value="CANCELLED">Cancelled</option>
-              </Select>
+              </Select></FormField>
               <Button className="w-full" disabled={createMaintenance.isPending}><Save className="h-4 w-4" /> Save</Button>
             </form>
             <div className="space-y-2 text-xs">

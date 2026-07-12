@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DataTable } from "@/components/common/DataTable";
+import { FormField } from "@/components/common/FormField";
 import { Modal } from "@/components/common/Modal";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SkeletonBlock } from "@/components/common/SkeletonBlock";
@@ -40,6 +41,7 @@ type VehicleFormValues = z.infer<typeof vehicleSchema>;
 export function VehiclesPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("ALL");
+  const [type, setType] = useState("ALL");
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ["vehicles"], queryFn: dataService.vehicles });
@@ -78,14 +80,17 @@ export function VehiclesPage() {
   });
   const rows = useMemo(() => data.filter((vehicle) =>
     (status === "ALL" || vehicle.vehicleStatus === status) &&
+    (type === "ALL" || vehicle.vehicleType === type) &&
     [vehicle.registrationNumber, vehicle.vehicleName, vehicle.model].join(" ").toLowerCase().includes(query.toLowerCase()),
-  ), [data, query, status]);
+  ), [data, query, status, type]);
 
   return (
     <>
       <PageHeader title="Vehicle Registry">
         <Input className="w-56" placeholder="Search reg. no..." value={query} onChange={(event) => setQuery(event.target.value)} />
-        <Select className="w-36"><option>Type: All</option><option>Van</option><option>Truck</option></Select>
+        <Select className="w-36" value={type} onChange={(event) => setType(event.target.value)}>
+          <option value="ALL">Type: All</option><option value="VAN">Van</option><option value="TRUCK">Truck</option><option value="MINI_TRUCK">Mini Truck</option><option value="BUS">Bus</option>
+        </Select>
         <Select className="w-40" value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="ALL">Status: All</option>
           <option value="AVAILABLE">Available</option>
@@ -117,36 +122,36 @@ export function VehiclesPage() {
           className="grid gap-3 md:grid-cols-2"
           onSubmit={form.handleSubmit((values) => createVehicle.mutate(values))}
         >
-          <Input placeholder="Registration Number" {...form.register("registrationNumber")} />
-          <Input placeholder="Vehicle Name" {...form.register("vehicleName")} />
-          <Input placeholder="Model" {...form.register("model")} />
-          <Input placeholder="Manufacturer" {...form.register("manufacturer")} />
-          <Select {...form.register("vehicleType")}>
+          <FormField label="Registration number" hint="Unique vehicle registration"><Input placeholder="e.g. MH-12-AB-1234" {...form.register("registrationNumber")} /></FormField>
+          <FormField label="Vehicle name" hint="Internal fleet name"><Input placeholder="e.g. Pune Delivery Van" {...form.register("vehicleName")} /></FormField>
+          <FormField label="Model"><Input placeholder="e.g. Ace Gold" {...form.register("model")} /></FormField>
+          <FormField label="Manufacturer"><Input placeholder="e.g. Tata Motors" {...form.register("manufacturer")} /></FormField>
+          <FormField label="Vehicle type"><Select {...form.register("vehicleType")}>
             <option value="VAN">Van</option>
             <option value="TRUCK">Truck</option>
             <option value="MINI_TRUCK">Mini Truck</option>
             <option value="BUS">Bus</option>
-          </Select>
-          <Select {...form.register("fuelType")}>
+          </Select></FormField>
+          <FormField label="Fuel type"><Select {...form.register("fuelType")}>
             <option value="DIESEL">Diesel</option>
             <option value="PETROL">Petrol</option>
             <option value="CNG">CNG</option>
             <option value="ELECTRIC">Electric</option>
-          </Select>
-          <Input type="number" placeholder="Capacity" {...form.register("capacity")} />
-          <Input type="number" placeholder="Acquisition Cost" {...form.register("acquisitionCost")} />
-          <Input type="number" placeholder="Current Odometer" {...form.register("currentOdometer")} />
-          <label className="space-y-1 text-sm text-app-muted">Purchase Date<Input type="date" {...form.register("purchaseDate")} /></label>
-          <label className="space-y-1 text-sm text-app-muted">Insurance Expiry<Input type="date" {...form.register("insuranceExpiry")} /></label>
-          <label className="space-y-1 text-sm text-app-muted">Fitness Expiry<Input type="date" {...form.register("fitnessExpiry")} /></label>
-          <label className="space-y-1 text-sm text-app-muted">Registration Expiry<Input type="date" {...form.register("registrationExpiry")} /></label>
-          <Select {...form.register("vehicleStatus")}>
+          </Select></FormField>
+          <FormField label="Capacity" hint="Kilograms"><Input type="number" placeholder="e.g. 1500" {...form.register("capacity")} /></FormField>
+          <FormField label="Acquisition cost" hint="₹"><Input type="number" placeholder="e.g. 850000" {...form.register("acquisitionCost")} /></FormField>
+          <FormField label="Current odometer" hint="Kilometres"><Input type="number" placeholder="e.g. 25000" {...form.register("currentOdometer")} /></FormField>
+          <FormField label="Purchase date"><Input type="date" {...form.register("purchaseDate")} /></FormField>
+          <FormField label="Insurance expiry"><Input type="date" {...form.register("insuranceExpiry")} /></FormField>
+          <FormField label="Fitness expiry"><Input type="date" {...form.register("fitnessExpiry")} /></FormField>
+          <FormField label="Registration expiry"><Input type="date" {...form.register("registrationExpiry")} /></FormField>
+          <FormField label="Operational status"><Select {...form.register("vehicleStatus")}>
             <option value="AVAILABLE">Available</option>
             <option value="ON_TRIP">On Trip</option>
             <option value="IN_SHOP">In Shop</option>
             <option value="RETIRED">Retired</option>
-          </Select>
-          <Input className="md:col-span-2" placeholder="Image URL" {...form.register("imageUrl")} />
+          </Select></FormField>
+          <FormField className="md:col-span-2" label="Image URL" hint="Optional"><Input placeholder="https://..." {...form.register("imageUrl")} /></FormField>
           <div className="flex justify-end gap-2 md:col-span-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={createVehicle.isPending}>Save Vehicle</Button>
